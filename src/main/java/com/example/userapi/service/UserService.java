@@ -2,6 +2,7 @@ package com.example.userapi.service;
 
 import java.util.List;
 
+import com.example.userapi.dto.LoginResponseDTO;
 import com.example.userapi.dto.UserRequestDTO;
 import com.example.userapi.dto.UserResponseDTO;
 
@@ -17,5 +18,5 @@ public interface UserService {
 
     void deleteUser(Long id);
     
-    UserResponseDTO loginUser(String email,String password);
+    LoginResponseDTO loginUser(String email,String password);
 }

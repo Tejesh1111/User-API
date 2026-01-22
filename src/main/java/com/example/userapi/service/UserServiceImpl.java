@@ -6,23 +6,27 @@ import java.util.stream.Collectors;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.example.userapi.dto.LoginResponseDTO;
 import com.example.userapi.dto.UserRequestDTO;
 import com.example.userapi.dto.UserResponseDTO;
 import com.example.userapi.entity.User;
 import com.example.userapi.exception.EmailAlreadyExistsException;
 import com.example.userapi.exception.UserNotFoundException;
 import com.example.userapi.repository.UserRepository;
+import com.example.userapi.security.JwtUtil;
 
 @Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-
-    public UserServiceImpl(UserRepository userRepository) {
+    private final JwtUtil jwtUtil;
+    
+    public UserServiceImpl(UserRepository userRepository, JwtUtil jwtUtil) {
         this.userRepository = userRepository;
+        this.jwtUtil = jwtUtil;
     }
-
+    
     @Override
     public UserResponseDTO registerUser(UserRequestDTO request) {
 
@@ -33,12 +37,13 @@ public class UserServiceImpl implements UserService {
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword())); // hashed
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         User saved = userRepository.save(user);
 
         return mapToResponse(saved);
     }
+
 
     @Override
     public List<UserResponseDTO> getAllUsers() {
@@ -92,12 +97,25 @@ public class UserServiceImpl implements UserService {
     }
     
     @Override
-    public UserResponseDTO loginUser(String email,String password) {
-    	User user=userRepository.findByEmail(email).orElseThrow(() -> new UserNotFoundException("Invalid email or password"));
-    	 BCryptPasswordEncoder encoder=new BCryptPasswordEncoder();
-    	    if (!encoder.matches(password, user.getPassword())) {
-    	        throw new UserNotFoundException("Invalid email or password");
-    	    }
-    	    return mapToResponse(user);
+    public LoginResponseDTO loginUser(String email, String password) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("Invalid email or password"));
+
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+        if (!encoder.matches(password, user.getPassword())) {
+            throw new UserNotFoundException("Invalid email or password");
+        }
+
+        // Generate token
+        String token = jwtUtil.generateToken(user.getId(), user.getEmail());
+
+        LoginResponseDTO response = new LoginResponseDTO();
+        response.setToken(token);
+        response.setUser(mapToResponse(user));
+
+        return response;
     }
+
 }

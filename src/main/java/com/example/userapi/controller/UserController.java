@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.userapi.dto.LoginRequestDTO;
+import com.example.userapi.dto.LoginResponseDTO;
 import com.example.userapi.dto.UserRequestDTO;
 import com.example.userapi.dto.UserResponseDTO;
 import com.example.userapi.service.UserService;
@@ -62,9 +63,12 @@ public class UserController {
     }
     
     @PostMapping("/login")
-    public ResponseEntity<UserResponseDTO> loginUser(@Valid @RequestBody LoginRequestDTO request)
-    {
-    	UserResponseDTO response=userService.loginUser(request.getEmail(),request.getPassword());
-    	return ResponseEntity.ok(response);
+    public ResponseEntity<LoginResponseDTO> loginUser(@Valid @RequestBody LoginRequestDTO request) {
+        LoginResponseDTO response = userService.loginUser(
+                request.getEmail(),
+                request.getPassword()
+        );
+        return ResponseEntity.ok(response);
     }
+
 }
